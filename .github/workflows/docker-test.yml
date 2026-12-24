@@ -1,0 +1,74 @@
+name: Docker Recovery Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Generate temporary lab key
+        run: |
+          echo "CM_LAB_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+
+      - name: Start Docker containers
+        run: docker compose up -d --wait --wait-timeout 120
+
+      - name: Check container status
+        run: docker compose ps
+
+      - name: Test failure and automatic recovery
+        run: |
+          python - <<'PY'
+          from services import Lab
+          import time
+
+          lab = Lab(docker=True)
+
+          healthy = {
+              "storage": "Healthy",
+              "orders": "Healthy",
+              "gateway": "Healthy"
+          }
+
+          assert lab.states == healthy, lab.states
+          print("All services healthy")
+
+          lab.action("fail-storage", print)
+
+          assert lab.states == {
+              "storage": "Offline",
+              "orders": "Degraded",
+              "gateway": "Degraded"
+          }, lab.states
+
+          deadline = time.monotonic() + 30
+
+          while time.monotonic() < deadline:
+              time.sleep(1)
+              lab.check(print)
+              if lab.states == healthy:
+                  print("All services recovered")
+                  break
+          else:
+              raise RuntimeError(lab.states)
+          PY
+
+      - name: Stop Docker containers
+        if: always()
+        run: docker compose down
