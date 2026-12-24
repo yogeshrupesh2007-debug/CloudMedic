@@ -1,5 +1,12 @@
 # CloudMedic Studio • Version 12
 
+[![CloudMedic CI](https://github.com/yogeshrupesh2007-debug/CloudMedic/actions/workflows/ci.yml/badge.svg)](https://github.com/yogeshrupesh2007-debug/CloudMedic/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/ML-Isolation%20Forest-orange?logo=scikitlearn&logoColor=white)
+![Database](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-green)
+
 CloudMedic is a local reliability lab. It shows how a single failure spreads through three HTTP services, compares recovery options and checks the predicted outcome against live responses.
 
 ## Try the experiment
