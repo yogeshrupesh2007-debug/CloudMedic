@@ -1,0 +1,30 @@
+name: cloudmedic-v12
+x-base: &base
+  image: python:3.12-slim
+  command: ["python", "-B", "/services.py"]
+  volumes: ["./services.py:/services.py:ro"]
+  read_only: true
+  healthcheck:
+    test: ["CMD", "python", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2).close()"]
+    interval: 10s
+    timeout: 4s
+    retries: 3
+  user: "65534:65534"
+services:
+  storage:
+    <<: *base
+    environment:
+      CM_LAB_KEY: ${CM_LAB_KEY:?Use docker_lab.py}
+    ports: ["127.0.0.1:18101:8080"]
+  orders:
+    <<: *base
+    environment:
+      CM_LAB_KEY: ${CM_LAB_KEY:?Use docker_lab.py}
+      DEPENDENCY: storage:8080
+    ports: ["127.0.0.1:18102:8080"]
+  gateway:
+    <<: *base
+    environment:
+      CM_LAB_KEY: ${CM_LAB_KEY:?Use docker_lab.py}
+      DEPENDENCY: orders:8080
+    ports: ["127.0.0.1:18103:8080"]

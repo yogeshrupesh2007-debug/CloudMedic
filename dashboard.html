@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudMedic Studio | Local lab</title>
+<link rel="icon" href="data:,">
+<style>:root{--bg:#f1f5f9;--panel:#fff;--soft:#f7fafc;--line:#dbe4ed;--ink:#142b40;--muted:#52697f;--green:#00765f;--red:#b92c43;--gold:#9a5000;--blue:#2760cc;--mint:#d9f7ef;--sky:#e6edff;--rail:#0c2032}
+:root.dark{color-scheme:dark;--bg:#0b1421;--panel:#132235;--soft:#192b41;--line:#2b4259;--ink:#e7f2ff;--muted:#a2b8ce;--green:#58e4bf;--red:#ff899b;--gold:#ffc579;--blue:#8eb7ff;--mint:#123e39;--sky:#20395c;--rail:#091321}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+aside{position:fixed;inset:0 auto 0 0;background:var(--rail);color:white;width:222px;padding:25px 15px;display:flex;flex-direction:column;gap:24px;overflow:auto}
+.brand{font-weight:720;font-size:21px;letter-spacing:-.8px;padding-left:9px;display:flex;gap:10px;align-items:center}
+.brand i{background:#56e4c2;color:#0c2636;border-radius:10px;width:32px;height:32px;text-align:center;font:800 25px/31px system-ui}
+nav{display:grid;gap:6px}a{color:var(--blue);text-decoration:none;font-weight:600}nav a{color:#bed0df;display:flex;align-items:center;gap:13px;padding:12px;border-radius:9px;font-size:14px}
+nav a:hover{background:#19364c}nav a.active{background:#174448;color:#81f6d9}
+nav svg{width:20px;height:20px;flex:none}
+footer{margin-top:auto;color:#94b0c7;padding:10px;font-size:13px}
+main{margin-left:222px;padding:0 clamp(18px,4vw,68px) 50px;max-width:1550px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+small,time,.micro{font:13px/1.5 Consolas,monospace;color:var(--muted)}
+#live{color:var(--green)}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3vw,35px);letter-spacing:-1.2px;line-height:1.25;margin-top:24px}
+h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}
+p{color:var(--muted);margin:7px 0 17px}
+section,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #08243c04;min-width:0}
+section{padding:21px;margin-bottom:16px}
+.grid,.metrics,#chain{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.kpi{padding:16px 18px;color:var(--muted);font-size:13px;font-weight:550}
+.kpi b,strong{display:block;color:var(--ink);font-size:27px;letter-spacing:-1px;font-weight:670}
+.kpi b{margin-top:4px}
+button,select,.link{border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--soft);font:600 14px "Segoe UI",system-ui;padding:10px 14px;cursor:pointer}
+button:hover:not(:disabled),.link:hover{border-color:var(--green)}button:disabled{opacity:.52;cursor:default}
+#compare,#play,#recover,#growth,#quiz-probe{background:#106b60!important;color:white;border-color:transparent}
+#chain{grid-template-columns:repeat(3,minmax(0,1fr));gap:38px;margin:18px 0}
+.service{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:115px;flex:1;position:relative}
+.service b{display:block;font-size:18px;margin:6px 0 14px}
+#chain .service:not(:last-child):after{content:"→";position:absolute;right:-32px;top:36%;color:var(--muted);font-size:23px}
+.service button{width:100%;background:var(--panel)}
+#diagnosis,#summary,#quality:last-child{margin-bottom:0}
+#stop{color:var(--red)}#status{padding:5px 12px;border-radius:20px;background:var(--mint);color:var(--green);font-weight:650}#status.bad{background:var(--soft);color:var(--red)}
+#charts svg{width:100%;height:106px;cursor:crosshair;background:repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 25%);margin:10px 0}
+#charts output{display:block;color:var(--muted);font-size:13px}
+ul{list-style:none;padding:0;max-height:320px;overflow:auto}li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;white-space:nowrap}
+td,th{padding:12px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.best{background:var(--mint)}.actual{background:var(--sky);font-weight:650}
+#summary{margin-top:12px;font-weight:600}#bars{margin:18px 0}
+.bar{display:grid;grid-template-columns:100px 1fr 55px;align-items:center;gap:10px;font-size:13px;margin:7px 0}
+.bar div{border-radius:6px;background:var(--soft)}.bar i{display:block;background:var(--blue);height:9px;border-radius:6px}
+#theme{padding:8px 12px}
+@media(max-width:1040px){.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:920px){aside{position:static;width:auto;padding:13px;gap:10px}nav{display:flex;overflow-x:auto}nav a{padding:9px;white-space:nowrap}main{margin:0}footer{display:none}}
+@media(max-width:650px){.grid,#chain{grid-template-columns:1fr}#chain .service:not(:last-child):after{content:"↓";top:100%;left:48%}section{padding:15px}.kpi{padding:12px}.kpi b{font-size:22px}header{padding:12px 0}.grid{gap:0}#past{display:grid;grid-template-columns:1fr 1fr}.service{min-width:0}#past b{font-size:15px}.micro{display:none}}
+</style>
+<aside><div class="brand"><i>+</i> CloudMedic</div><nav><a id="go-overview" href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a><a id="go-twin" href="#twin"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Digital twin</a><a id="go-incidents" href="#incidents"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2 6 M3 5v7h6 M12 7v6l4 2"/></svg>Incidents</a><a id="go-analytics" href="#analytics"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9 M12 20V3 M20 20V13"/></svg>Analytics</a><a id="go-practice" href="#practice"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6 M10 3v6L3 20h18L14 9V3 M7 14h10"/></svg>Diagnosis lab</a></nav><footer>CloudMedic Studio<br>Version 12 · Local lab</footer></aside>
+<main><header><span class="micro">WORKSPACE / V12</span><div class="row"><small id="live">Connecting…</small><button id="theme">Dark mode</button></div></header><article id="overview" hidden><h1>Overview</h1><p>Monitor your laptop and the three linked HTTP services.</p><div class="metrics">
+<div class="kpi">Healthy services<b id="healthy">—</b></div><div class="kpi">Worker<b id="workerState">—</b></div><div class="kpi">ML reading<b id="anomaly">—</b></div><div class="kpi">Saved recoveries<b id="recTotal">—</b></div></div>
+<div class="grid" id="charts"></div>
+<div id="homeControls"></div>
+<div class="row" style="margin-bottom:12px"><h2>Recovery advisor</h2><a href="#twin">Open digital twin →</a></div><section style="border-left:5px solid #008979" id="adviceCard">
+<div class="row"><h2 id="adviceTitle">Checking services…</h2><small>Live · Guidance only</small></div>
+<p id="reason"></p><div role="status" style="font-weight:600" id="recommend"></div>
+<p id="evidence" style="margin:10px 0 0"></p>
+</section>
+<section>
+<div class="row"><h2>Demo worker</h2><span id="status" role="status">Starting</span></div>
+<p id="detail"></p>
+<div class="row"><div class="row"><button id="stop" disabled>Simulate crash</button><button id="recover" disabled>Restart now</button></div>
+<button id="toggle" disabled>Auto-recovery</button></div>
+<p style="margin:16px 0 0">Only the demo worker stops. With auto-recovery on, CloudMedic waits five seconds before restarting it and checking its heartbeat.</p>
+</section>
+</article><article id="twin" hidden><h1>Digital twin</h1><p>Test recovery options before changing a live service.</p><div id="twinControls"></div><section>
+<div class="row"><h2>Digital twin · Recovery simulator</h2><button id="compare" disabled>Compare options</button></div>
+<p id="guide">Waiting for live checks…</p>
+<div style="overflow:auto"><table id="plans" hidden>
+<thead><tr><th>Scenario</th><th>Gateway</th><th>Orders</th><th>Storage</th><th>Healthy</th></tr></thead>
+<tbody id="choices"></tbody></table></div>
+<div role="status" id="summary"></div>
+</section>
+<a href="#incidents">Review recorded incidents →</a></article><article id="incidents" hidden><h1>Incidents</h1><p>Replay state changes and export the latest 30 saved incidents.</p><section>
+<div class="row"><h2>Saved incidents</h2><small id="archive"></small></div>
+<p id="empty">Wait for Healthy, then select Fail storage on Overview. Recovery takes about 10 seconds.</p>
+<div id="player" hidden>
+<select style="margin:14px 0;padding:10px;width:100%;font:inherit" id="pick" aria-label="Recorded incident"></select>
+<div class="row" id="past"></div>
+<p style="margin:15px 0" id="frame"></p>
+<input style="width:100%;accent-color:#008979" type="range" aria-label="Replay step" id="seek" value="0" min="0" max="0">
+<div class="row"><button style="background:#153a54;color:white" id="play">Play replay</button><small id="step"></small></div>
+</div>
+</section>
+<section><div class="row"><h2>Incident archive</h2><select aria-label="Filter incidents" id="filter"><option>All</option><option>Recovered</option><option>Recording</option><option>Session ended</option></select><small id="count"></small><button id="export" disabled>Export all CSV</button></div>
+<div style="overflow:auto"><table><thead><tr><th>Detected</th><th>Component</th><th>Outcome</th><th>Duration</th><th>Replay</th></tr></thead><tbody id="logRows"></tbody></table></div></section><section><div class="row"><h2>Session event log</h2><small id="stats"></small></div><ul id="events"></ul></section>
+</article><article id="analytics" hidden><h1>Analytics</h1><p>Compare 30-second forecasts and investigate unusual resource readings.</p><div class="grid" id="resources"></div>
+<section>
+<div class="row"><h2>Forecast check</h2><small id="saved"></small></div>
+<div id="bars"></div><p id="quality"></p>
+<button id="growth" disabled style="background:#153a54;color:white">Simulate memory growth</button>
+<p id="growthResult" role="status" style="margin:12px 0 0">Try a separate example without increasing your laptop’s memory use.</p>
+</section>
+<section>
+<div class="row"><h2>Isolation Forest · Live readings</h2><b id="ml">Learning…</b></div>
+<progress style="width:100%;accent-color:#008979" id="progress" value="0" max="60"></progress>
+<p id="hint">Learning from your laptop’s CPU and memory usage.</p>
+<div class="row"><button id="demo" disabled>Test synthetic spike</button><button id="reset" disabled>Relearn baseline</button></div>
+<p style="margin-bottom:0" id="result" role="status"></p>
+</section>
+</article><article id="practice" hidden><h1>Diagnosis lab</h1><p>Find the failed service. Assume at most one direct failure.</p><section style="border-top:4px solid #008979">
+<div class="row"><h2 id="source">Practice</h2><small id="score"></small></div>
+<p>200 means healthy. A 503 can come from the service itself or from a dependency.</p>
+<div class="row" id="readings"></div>
+<p style="margin-top:16px">Which explanation fits the visible readings? Choose Need evidence if more than one fits.</p>
+<div class="row" id="answers"><button id="quiz-0">Gateway</button><button id="quiz-1">Orders</button><button id="quiz-2">Storage</button><button id="quiz-3">No fault</button><button id="quiz-4">Need evidence</button></div>
+<p role="status" style="margin-top:12px" id="feedback"></p>
+<p style="color:var(--green);font-weight:600" id="explanation"></p>
+<div class="row"><button style="background:#153a54;color:white" id="quiz-probe">Reveal check</button><button id="quiz-new">Next case</button><button id="quiz-capture">Capture live case</button></div>
+</section>
+</article><section id="services">
+<div class="row"><h2 id="mode">Checking services…</h2><button id="lab-toggle" disabled>Service recovery</button></div>
+<p>Gateway calls Orders. Orders calls Storage.</p><div id="chain"></div>
+<div id="containers" hidden>
+<section style="border-left:4px solid var(--blue)">
+<div class="row"><h2>Container recovery test</h2><b id="phase">Idle</b></div>
+<p id="watchNote" role="status"></p>
+<div class="row"><select aria-label="Container to watch" id="target"><option value="storage">Storage</option><option value="orders">Orders</option><option value="gateway">Gateway</option></select>
+<button id="arm" disabled>Arm recovery</button><button id="disarm" disabled>Cancel watch</button></div>
+<p>One test permits one start of the selected container after a confirmed exit. Use Docker Desktop to stop it only after Armed appears. Results save to restart_trials.csv.</p>
+</section><h2>Docker containers</h2>
+<div style="overflow:auto"><table><thead><tr><th>Service</th><th>Container ID</th><th>CPU</th><th>Memory used / limit</th></tr></thead><tbody id="statsRows"></tbody></table></div>
+<p>Docker samples refresh every few seconds. The main charts show laptop usage.</p></div>
+<p id="diagnosis" role="status"></p>
+</section>
+</main><script>
+const el=id=>document.getElementById(id)
+for(const [i,title,color] of [[0,'CPU','var(--blue)'],[1,'Memory','var(--green)']]){
+ el('charts').insertAdjacentHTML('beforeend',`<section><div class="row"><h2>${title}</h2><strong id="v${i}">—</strong></div>
+ <svg viewBox="0 0 590 100" preserveAspectRatio="none" aria-hidden="true"><polygon id="a${i}" fill="${color}" opacity=".1"/><polyline id="l${i}" fill="none" stroke="${color}" stroke-width="3" vector-effect="non-scaling-stroke"/><circle id="dot${i}" r="5" fill="${color}" visibility="hidden"/></svg><output id="tip${i}"></output></section>`)
+}
+const names=['gateway','orders','storage']
+for(const n of names){
+ el('chain').insertAdjacentHTML('beforeend',`<div class="service"><h2>${n[0].toUpperCase()+n.slice(1)}</h2><b id="health-${n}">Checking</b><button disabled id="fail-${n}">Fail ${n}</button><button hidden id="restore-${n}">Restore ${n}</button></div>`)
+}
+for(const n of names){
+ el('readings').insertAdjacentHTML('beforeend',`<div style="flex:1;min-width:110px" class="service"><h2>${n[0].toUpperCase()+n.slice(1)}</h2><b id="code-${n}">…</b></div>`)
+}
+for(const [i,n] of ['CPU','Memory'].entries()){
+ el('resources').insertAdjacentHTML('beforeend',`<section><div class="row"><h2>${n}</h2><small id="current${i}"></small></div>
+ <p style="margin-bottom:4px">In 30 seconds</p><strong id="estimate${i}">—</strong>
+ <p id="alert${i}" style="margin-bottom:0"></p></section>`)
+}
+let records=[], selected=null, timer=null
+const pick=el('pick'), seek=el('seek')
+function pause(){
+ clearInterval(timer);timer=null;el('play').textContent='Play replay'
+}
+function draw(){
+ const rec=records.find(r=>r.id===selected)
+ if(!rec)return
+ const frames=rec.frames
+ seek.max=frames.length-1
+ const i=Number(seek.value), entry=frames[i]
+ const cards=Object.entries(entry.states).reverse().map(([name,value])=>{
+  const card=document.createElement('div'), title=document.createElement('h2'), label=document.createElement('b')
+  card.className='service';card.style.flex='1'
+  title.textContent=name[0].toUpperCase()+name.slice(1)
+  label.textContent=value
+  label.style.color=value==='Healthy'?'var(--green)':value==='Degraded'?'var(--gold)':'var(--red)'
+  card.append(title,label);return card
+ })
+ el('past').replaceChildren(...cards)
+ el('frame').textContent=entry.time.slice(11,23)+(entry.metrics.length?' · CPU '+entry.metrics[0]+'% · Memory '+entry.metrics[1]+'%':'')
+ el('step').textContent='Step '+(i+1)+' / '+frames.length+' · Final status: '+rec.status+(rec.truncated?' · Some steps omitted':'')
+}
+function historyView(d){
+ records=d.replays
+ el('archive').textContent=d.replayError?'Local saving unavailable':records.length+' / 30 stored'
+ el('empty').hidden=!!records.length
+ el('player').hidden=!records.length
+ if(!records.length)return
+ const key=records.map(r=>r.id+r.status).join(',')
+ if(key!==pick.dataset.key){
+  const latest=records[0].id
+  if(!records.some(r=>r.id===selected)||latest!==pick.dataset.latest){
+   pause();selected=latest;seek.value=0
+  }
+  pick.dataset.latest=latest
+  pick.replaceChildren(...records.map(r=>new Option(r.id.slice(0,19).replace('T',' ')+' · '+r.title+' · '+r.status,r.id)))
+  pick.value=selected;pick.dataset.key=key
+ }
+ el('play').disabled=false
+ draw()
+}
+pick.onchange=()=>{pause();selected=pick.value;seek.value=0;draw()}
+seek.oninput=()=>{pause();draw()}
+el('play').onclick=()=>{
+ if(timer){pause();return}
+ seek.value=0;draw();el('play').textContent='Pause'
+ timer=setInterval(()=>{
+  seek.value=Number(seek.value)+1;draw()
+  if(seek.value===seek.max)pause()
+ },1500)
+}
+function showTwin(d){
+ const t=d.twin
+ el('compare').disabled=!d.canCompare
+ el('guide').textContent=d.labAuto?'Turn Service recovery off before testing so the live lab waits for you.':d.canCompare?'Compare options freezes the current states. Only the live Restore buttons change the lab.':'Choose Fail storage above to try a new experiment. All three services must be reachable.'
+ el('plans').hidden=!t.plans
+ if(!t.plans)return
+ const rows=[]
+ function row(label,states,css){
+  const tr=document.createElement('tr')
+  tr.className=css
+  const count=names.filter(n=>states[n]==='Healthy').length
+  for(const value of [label,...names.map(n=>states[n]),count+'/3']){
+   const td=document.createElement('td')
+   td.textContent=value
+   td.style.color=({Healthy:'var(--green)',Degraded:'#985000',Offline:'#af2033'})[value]||''
+   tr.append(td)
+  }
+  rows.push(tr)
+ }
+ const best=Math.max(...t.plans.map(p=>p.healthy))
+ for(const p of t.plans)row(p.target?'Restore '+p.target:'No action',p.after,p.healthy===best?'best':'')
+ let message='Green highlights the best immediate outcome. Use a live Restore button above to check the prediction.'
+ if(t.status==='Checked'){
+  row('Observed after restore',t.actual,'actual')
+  message='Last test · Restore '+t.target+' · '+t.matches+'/3 predictions matched. Blue shows the observed result.'
+ }else if(t.status==='Expired'){
+  message='Snapshot expired because live checks changed. Compare again during a failure.'
+ }
+ el('choices').replaceChildren(...rows)
+ el('summary').textContent=message
+}
+const pages=['overview', 'twin', 'incidents', 'analytics', 'practice']
+const root=document.documentElement
+function theme(dark){
+ root.classList.toggle('dark',dark)
+ el('theme').textContent=dark?'Light mode':'Dark mode'
+ try{localStorage.setItem('cm_theme',dark?'dark':'light')}catch{}
+}
+let dark=false
+try{dark=localStorage.getItem('cm_theme')==='dark'}catch{}
+theme(dark)
+el('theme').onclick=()=>theme(!root.classList.contains('dark'))
+function navigate(){
+ let id=location.hash.slice(1)
+ if(!pages.includes(id))id='overview'
+ for(const n of pages){
+  el(n).hidden=n!==id
+  el('go-'+n).classList.toggle('active',n===id)
+ }
+ el(id==='twin'?'twinControls':'homeControls').append(el('services'))
+ if(id!=='incidents')pause()
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',navigate)
+navigate()
+let samples=[],pointer=[null,null],archive=[]
+function inspect(i){
+ const svg=el('charts').querySelectorAll('svg')[i]
+ const out=el('tip'+i)
+ const j=pointer[i]
+ if(j===null||!samples[j]){
+  out.textContent='Last '+samples.length+' samples · Hover to inspect'
+  el('dot'+i).setAttribute('visibility','hidden')
+  return
+ }
+ const v=samples[j][i],diff=samples.length-1-j
+ out.textContent=(diff?diff+' samples ago':'Latest')+' · '+v+'%'
+ const dot=el('dot'+i)
+ dot.setAttribute('cx',10*j);dot.setAttribute('cy',100-v);dot.setAttribute('visibility','visible')
+}
+el('charts').querySelectorAll('svg').forEach((svg,i)=>{
+ svg.onpointermove=e=>{
+  const b=svg.getBoundingClientRect()
+  pointer[i]=Math.max(0,Math.min(samples.length-1,Math.round((e.clientX-b.left)/b.width*59)))
+  inspect(i)
+ }
+ svg.onpointerleave=()=>{pointer[i]=null;inspect(i)}
+})
+function rows(){
+ const body=el('logRows')
+ const match=archive.filter(x=>el('filter').value==='All'||x.status===el('filter').value)
+ body.replaceChildren()
+ for(const x of match){
+  const tr=document.createElement('tr')
+  for(const str of [x.id.slice(0,19).replace('T',' '),x.title,x.status,duration(x)]){
+   const td=document.createElement('td');td.textContent=str;tr.append(td)
+  }
+  const td=document.createElement('td'),b=document.createElement('button')
+  b.textContent='Review';b.onclick=()=>{pick.value=x.id;pick.onchange();el('player').scrollIntoView({block:'center'})}
+  td.append(b);tr.append(td);body.append(tr)
+ }
+ el('count').textContent=match.length+' shown'
+}
+function duration(x){
+ return x.status==='Recovered'?((Date.parse(x.frames.at(-1).time)-Date.parse(x.id))/1000).toFixed(1)+' s':'—'
+}
+el('filter').onchange=rows
+el('export').onclick=()=>{
+ let lines=['Detected,Component,Outcome,Duration']
+ for(const x of archive)lines.push([x.id,x.title,x.status,duration(x)].map(s=>'"'+s.replaceAll('"','""')+'"').join(','))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}))
+ a.download='CloudMedic-incidents.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function summary(d){
+ samples=d.samples
+ for(let i=0;i<2;i++)inspect(i)
+ el('healthy').textContent=Object.values(d.services).filter(x=>x==='Healthy').length+' / 3'
+ el('workerState').textContent=d.status
+ el('recTotal').textContent=d.replays.filter(x=>x.status==='Recovered').length
+ el('anomaly').textContent=d.ml.live?.label||'Learning'
+ const key=d.replays.map(x=>x.id+x.status+x.frames.length).join('|')
+ if(el('logRows').dataset.key!==key){archive=d.replays;el('logRows').dataset.key=key;rows()}
+ el('export').disabled=!archive.length
+ const a=d.forecast.mae
+ el('bars').replaceChildren()
+ if(a.length){
+  for(const [i,n] of ['CPU','Memory'].entries()){
+   const h=document.createElement('h3');h.textContent=n+' · Mean absolute error';el('bars').append(h)
+   const values=[a[i+4],a[i],a[i+2]]
+   values.forEach((v,k)=>{
+    const bar=document.createElement('div');bar.className='bar'
+    bar.innerHTML='<span>'+['Chosen','Trend','Unchanged'][k]+'</span><div><i style="width:'+100*v/Math.max(0.01,...values)+'%;background:'+(k?'var(--blue)':'var(--green)')+'"></i></div><span>'+v+'</span>'
+    el('bars').append(bar)
+   })
+  }
+ }
+}
+
+let busy=false
+async function update(action){
+ if(busy){if(action)setTimeout(()=>update(action),100);return}
+ busy=true
+ try{
+ if(action && !(await fetch('/'+action,{method:'POST',headers:{'X-CloudMedic':'lab'}})).ok)throw Error()
+ const d=await (await fetch('/state')).json()
+ el('live').textContent='● LIVE  '+new Date().toLocaleTimeString()
+ for(let i=0;i<2;i++){
+ const points=d.samples.map((s,j)=>10*j+','+(100-s[i])).join(' ')
+ if(d.samples.length){
+ el('v'+i).textContent=d.samples.at(-1)[i]+'%'
+ el('l'+i).setAttribute('points',points)
+ el('a'+i).setAttribute('points','0,100 '+points+' '+10*(d.samples.length-1)+',100')
+ }}
+ el('containers').hidden=d.mode!=='Docker'
+ if(d.mode==='Docker'){
+  const phase=d.guard.phase
+  el('phase').textContent=phase
+  el('watchNote').textContent=d.guard.note
+  const active=['Checking','Armed','Confirming','Starting','Verifying'].includes(phase)
+  el('arm').disabled=active||!names.every(n=>d.services[n]==='Healthy')
+  el('target').disabled=active
+  el('disarm').disabled=!['Checking','Armed','Confirming'].includes(phase)
+
+  el('statsRows').replaceChildren(...names.map(n=>{
+   const r=d.containers[n],tr=document.createElement('tr')
+   for(const v of [n,r?.id||'Pending or unavailable',r?.cpu||'—',r?.memory||'—']){
+    const cell=document.createElement('td');cell.textContent=v;tr.append(cell)
+   }
+   return tr
+  }))
+ }
+ el('mode').textContent=d.mode+' · HTTP health checks'
+ el('lab-toggle').disabled=false
+ el('lab-toggle').textContent='Service recovery: '+(d.labAuto?'On':'Off')
+ for(const n of names){
+  const state=d.services[n],failed=state==='Offline',label=el('health-'+n)
+  label.textContent=state
+  label.style.color=({Healthy:'var(--green)',Offline:'var(--red)',Degraded:'var(--gold)'})[state]||'var(--muted)'
+  el('fail-'+n).hidden=failed
+  el('fail-'+n).disabled=state!=='Healthy'
+  el('restore-'+n).hidden=!failed
+  el('restore-'+n).disabled=!failed
+ }
+ const roots=names.filter(n=>d.services[n]==='Offline')
+ el('diagnosis').textContent=roots.length?'Direct failure: '+roots.join(', ')+'. Degraded services are still running but depend on a failed service. '+(d.labAuto?'Automatic restore after 10 seconds.':'Use Restore to clear the fault.'):names.every(n=>d.services[n]==='Healthy')?'Try Fail storage. This simulates an HTTP 503 response without stopping any processes.':'Check connectivity. At least one service is unavailable.'
+ el('adviceTitle').textContent=d.advice.title
+ el('reason').textContent=d.advice.reason
+ el('recommend').textContent=d.advice.action
+ el('evidence').textContent=d.advice.history
+ el('adviceCard').style.borderLeftColor=d.advice.title==='All checks passed'?'var(--green)':'#d27c19'
+ showTwin(d)
+ historyView(d)
+ summary(d)
+ const f=d.forecast
+ for(let i=0;i<2;i++){
+  const r=f.live[i]
+  el('current'+i).textContent=r?'Now '+r.current+'%':'Collecting'
+  el('estimate'+i).textContent=r?r.estimate+'%':'—'
+  el('alert'+i).textContent=r?r.method+' · '+r.warning:'Learning '+f.count+' / 30'
+  el('alert'+i).style.color=r?.alert?'var(--gold)':'var(--green)'
+ }
+ el('saved').textContent=f.error?'Local saving unavailable':f.saved+' readings in SQLite'
+ const a=f.mae
+ el('quality').textContent=f.evaluated?'Mean absolute error over '+f.evaluated+' comparisons (percentage points, lower is better). CPU: chosen '+a[4]+', trend '+a[0]+', unchanged '+a[2]+'. Memory: chosen '+a[5]+', trend '+a[1]+', unchanged '+a[3]+'.':'Starts with the last reading. After 10 scored forecasts, each resource uses whichever method had lower recent error.'
+ el('growth').disabled=false
+ if(f.demo)el('growthResult').textContent='Simulation only · Memory '+f.demo.current.toFixed(1)+'% → '+f.demo.estimate+'% in 30 seconds. '+f.demo.warning+'. Live readings are separate.'
+ const q=d.quiz
+ el('source').textContent=q.source
+ el('score').textContent=q.score
+ el('feedback').textContent=q.feedback
+ el('explanation').textContent=q.result
+ names.forEach((n,i)=>{
+   const code=el('code-'+n)
+   code.textContent=q.codes[i]??'Hidden'
+   code.style.color=q.codes[i]===200?'var(--green)':q.codes[i]===503?'var(--red)':'var(--muted)'
+ })
+ for(const button of el('answers').children)button.disabled=q.answered||q.revealed
+ el('quiz-new').disabled=false
+ el('quiz-capture').disabled=false
+ el('quiz-probe').disabled=q.revealed||!q.answered
+ el('quiz-probe').textContent=q.revealed?'Revealed':'Reveal '+names[q.codes.indexOf(null)]
+ const m=d.ml
+ const verdict=x=>x.label+' · margin '+x.margin.toFixed(4)
+ el('ml').textContent=m.live?m.live.label:m.ready?'Ready':'Learning '+m.count+'/'+m.target
+ el('ml').style.color=m.live?.label==='Unusual'?'var(--gold)':'var(--green)'
+ el('progress').max=m.target
+ el('progress').value=m.count
+ el('hint').textContent=m.live?'Live margin '+m.live.margin.toFixed(4)+' · Negative means unusual for this baseline. Alerts never restart the worker.':m.ready?'Model trained. Waiting for a fresh reading.':'Use your laptop normally for about a minute. Testing unlocks after training.'
+ el('demo').disabled=!m.ready
+ el('reset').disabled=false
+ el('result').textContent=m.demo?'Synthetic only · CPU 99%, memory 98% → '+verdict(m.demo):'The test scores a sample without changing actual CPU or memory usage.'
+ el('status').textContent=d.status
+ el('status').className=d.status==='Healthy'?'':'bad'
+ el('detail').textContent=d.status==='Offline'?'Heartbeat missing · Last PID '+d.pid:'Local process · PID '+d.pid
+ el('stop').disabled=d.status!=='Healthy'
+ el('recover').disabled=d.status!=='Offline'
+ el('toggle').disabled=false
+ el('toggle').textContent='Auto-recovery: '+(d.auto?'On':'Off')
+ el('toggle').setAttribute('aria-pressed',d.auto)
+ el('stats').textContent='Worker recoveries: '+d.recoveries+(d.last===null?'':' · Last: '+d.last+' s')
+ const list=d.events.map(([t,m])=>{
+ const li=document.createElement('li'),stamp=document.createElement('time')
+ stamp.textContent=t;li.append(stamp,m);return li})
+ el('events').replaceChildren(...list)
+ }catch{
+ for(const id of ['healthy','workerState','anomaly'])el(id).textContent='Unknown'
+ el('adviceTitle').textContent='Disconnected'
+ for(const id of ['reason','recommend','evidence'])el(id).textContent=''
+ el('live').textContent='Disconnected · stale data'
+ for(const n of names)el('health-'+n).textContent='Unknown'
+ el('diagnosis').textContent='Check the terminal.'
+ el('status').textContent='Unknown';el('status').className='bad'
+ for(const b of document.querySelectorAll('button:not(#theme)'))b.disabled=true
+ }finally{busy=false}
+}
+for(const b of document.querySelectorAll('button:not(#play):not(#theme):not(#export)'))b.onclick=()=>update(b.id)
+el('arm').onclick=()=>update('watch-'+el('target').value)
+el('disarm').onclick=()=>update('watch-cancel')
+update();setInterval(()=>update(),1000)
+</script></html>

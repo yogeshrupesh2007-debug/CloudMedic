@@ -1,0 +1,2 @@
+psutil>=5.9,<9
+scikit-learn>=1.5,<2
